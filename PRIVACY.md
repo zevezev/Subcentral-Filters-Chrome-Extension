@@ -18,7 +18,7 @@ Removing the extension deletes all of this.
 
 To show commute times, the extension makes these requests directly from your browser:
 
-- **[Transitous](https://transitous.org/)** (a free, volunteer-run trip planner) receives your home address once, to find it on the map. After that, it receives your home location and each school's location to work out bike and transit times.
+- **[Transitous](https://transitous.org/)** (a free, volunteer-run trip planner) receives your home address once, to find it on the map. After that, it receives your home location and each school's location to work out bike, driving, and transit times.
 - **[Photon](https://photon.komoot.io/)** (a free map search run by Komoot) receives the school names shown on your Available Jobs page, to find each school on the map.
 
 Like any website, these services can see your computer's IP address when your browser contacts them. Please see their own privacy policies.

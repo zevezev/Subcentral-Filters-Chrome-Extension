@@ -494,14 +494,14 @@
 <div class="wrap">
   <details id="cset">
     <summary>Commute settings</summary>
-    <div class="hint" id="cstart" hidden><b>Start here:</b> type your home address (include your borough) and click Save to see bike and transit times for every job.</div>
+    <div class="hint" id="cstart" hidden><b>Start here:</b> type your home address (include your borough) and click Save to see bike, driving, and transit times for every job.</div>
     <div class="cs">
       <label>Home address <input id="home" type="text" placeholder="123 Main St, Brooklyn, NY 11215" style="width:260px"></label>
       <button id="csave">Save</button>
       <span id="cmsg"></span>
     </div>
     <div class="hint">🔒 Your address and settings are saved only in your own browser. There's no account, and nothing is sent to the maker of this extension. Your address is shared only with Transitous, just to look up commute times.</div>
-    <div class="hint">Bike and transit times: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>, a free community-run router (<a href="https://transitous.org/donate/" target="_blank" rel="noopener">donate</a>). School search: <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</div>
+    <div class="hint">Bike, driving, and transit times: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>, a free community-run router (<a href="https://transitous.org/donate/" target="_blank" rel="noopener">donate</a>). School search: <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a>. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</div>
   </details>
   <div class="row"><span class="lbl">School level</span><span class="chips" id="levels"></span></div>
   <div class="row"><span class="lbl">Classification</span><span class="chips" id="classes"></span></div>
@@ -521,7 +521,7 @@
   origTable.parentNode.insertBefore(host, origTable);
   const $ = (sel) => root.querySelector(sel);
 
-  // ---------- commute (bike + transit) ----------
+  // ---------- commute (bike, drive, transit) ----------
   let cfg = { home: "" };
   let commuteRun = 0;
   let commuteError = "";
@@ -638,7 +638,7 @@
       el.appendChild(a);
       return el;
     };
-    const travel = mode === "bike" ? "bicycling" : "transit";
+    const travel = mode === "bike" ? "bicycling" : mode === "drive" ? "driving" : "transit";
     if (!cfg.home)
       return q("—", "Add your home address under Commute settings");
     if (!j.cq.query) return q("?", j.cq.skip);
@@ -655,7 +655,7 @@
     if (!m)
       return link(
         "?",
-        `No ${mode === "bike" ? "bike route (or over 2 hours)" : "transit route"} found — click to check Google Maps`,
+        `No ${mode === "bike" ? "bike route (or over 2 hours)" : mode === "drive" ? "driving route (or over 2 hours)" : "transit route"} found — click to check Google Maps`,
         travel,
       );
     return link(
@@ -701,6 +701,12 @@
       label: "Bike",
       title: "Bike time from your home address",
       val: (j) => commuteVal(j, "bike"),
+    },
+    {
+      key: "drive",
+      label: "Drive",
+      title: "Driving time from your home address",
+      val: (j) => commuteVal(j, "drive"),
     },
     {
       key: "transit",
@@ -774,6 +780,7 @@
       ),
     );
     tr.appendChild(commuteCell(j, "bike"));
+    tr.appendChild(commuteCell(j, "drive"));
     tr.appendChild(commuteCell(j, "transit"));
     tr.appendChild(td(shortClass(j.classification), "", j.classification));
     tr.appendChild(td(j.vacancy ? "Yes" : ""));
