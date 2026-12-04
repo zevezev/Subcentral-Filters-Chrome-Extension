@@ -2,7 +2,7 @@
 
 A free Chrome add-on that makes the SubCentral **Available Jobs** page easier to use: filter jobs, sort them, and see how long it takes to bike or take transit to each school.
 
-I am a substitute teacher and software engineer. I built this app using Claude and Curor's coding agent. I did this partially to experiment with vibecoding to see if I could make something useful with it, and to explore the pros and cons.
+I am a substitute teacher and software engineer. I built this app using Claude and Cursor's coding agent. I did this partially to experiment with vibecoding to see if I could make something useful with it, and to explore the pros and cons.
 
 Despite this being my first chrome extension, I did not learn anything about how to build a chrome extension. I am very excited to have this software to use at my job, but I am sad that I did not learn how chrome extensions work.
 
