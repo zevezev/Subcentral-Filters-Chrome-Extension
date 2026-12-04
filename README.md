@@ -1,6 +1,6 @@
 # SubCentral Job Filter
 
-A free Chrome add-on that makes the SubCentral **Available Jobs** page easier to use: filter jobs, sort them, and see how long it takes to bike or take transit to each school.
+A free Chrome add-on that makes the SubCentral **Available Jobs** page easier to use: filter jobs, sort them, and see how long it takes to bike, drive, or take transit to each school.
 
 I am a substitute teacher and software engineer. I built this app using Claude and Cursor's coding agent. I did this partially to experiment with vibecoding to see if I could make something useful with it, and to explore the pros and cons.
 
@@ -28,7 +28,7 @@ Works in **Google Chrome** on a computer (not on a phone or tablet).
 2. **Add to Chrome:** Type **chrome://extensions** in Chrome's address bar. Turn on **Developer mode** (top right), click **Load unpacked** (top left), and pick the folder.
 3. **Add your address:** On SubCentral **Available Jobs**, run a search. Type your home address in **Commute settings**, including your borough (for example `123 Main St, Brooklyn, NY 11215`), and click **Save**. Check that the address it found is yours.
 
-That's it! The **Bike** and **Transit** columns fill in on their own.
+That's it! The **Bike**, **Drive**, and **Transit** columns fill in on their own.
 
 > Chrome may show a message about "developer mode extensions." That's normal. Just close it.
 

@@ -1,5 +1,5 @@
 // Commute lookups for the SubCentral Job Filter.
-// Schools are found with Photon (OpenStreetMap); home address, bike and transit times come from Transitous.
+// Schools are found with Photon (OpenStreetMap); home address, bike, driving, and transit times come from Transitous.
 'use strict';
 
 const PHOTON_URL = 'https://photon.komoot.io/api/';
@@ -9,7 +9,7 @@ const NYC_CENTER = '40.71,-73.99';
 const SAME_CAMPUS_M = 300; // results this close together count as one location
 const MAX_HOME_KM = 80;
 const MISS_RETRY_MS = 7 * 24 * 3600e3;
-const MAX_BIKE_S = 7200; // Transitous drops direct trips longer than this (its default is only 30 minutes)
+const MAX_DIRECT_S = 7200; // Transitous drops direct bike and car trips longer than this (its default is only 30 minutes)
 const settings = { retryDelayMs: 800, photonTimeoutMs: 10000, transitousTimeoutMs: 20000 };
 
 // ---------- storage ----------
@@ -208,19 +208,20 @@ function resolvePlace(query, borough) {
   });
 }
 
-// Bike: the direct bike trip. Transit: the quickest trip arriving by the job start on the next weekday.
+// Bike and drive: the direct trip. Transit: the quickest trip arriving by the job start on the next weekday.
 function route(home, place, mode, hhmm) {
   const from = `${home.lat},${home.lng}`, to = `${place.lat},${place.lng}`;
   const rk = [from, to, mode, mode === 'TRANSIT' ? hhmm : ''].join('|');
   return once('r|' + rk, async () => {
     const c = await loadCache();
     if (rk in c.routes) return c.routes[rk];
-    // separate requests per mode, so a fast bike trip can't cut transit trips out of the results
-    const params = mode === 'BIKE'
-      ? { fromPlace: from, toPlace: to, transitModes: '', directModes: 'BIKE', maxDirectTime: String(MAX_BIKE_S) }
+    // separate requests per mode, so a fast direct trip can't cut the other modes out of the results
+    const direct = mode === 'BIKE' || mode === 'CAR';
+    const params = direct
+      ? { fromPlace: from, toPlace: to, transitModes: '', directModes: mode, maxDirectTime: String(MAX_DIRECT_S) }
       : { fromPlace: from, toPlace: to, directModes: '', arriveBy: 'true', time: nextWeekdayArrival(hhmm) };
     const data = await transitousGet('/v6/plan', params);
-    const trips = data ? (mode === 'BIKE' ? data.direct : data.itineraries) || [] : [];
+    const trips = data ? (direct ? data.direct : data.itineraries) || [] : [];
     const best = Math.min(...trips.map(t => t.duration).filter(Number.isFinite));
     const out = Number.isFinite(best) ? { min: Math.max(1, Math.round(best / 60)) } : null; // no route found
     c.routes[rk] = out;
@@ -254,11 +255,12 @@ async function handle(msg, sender) {
       if (!home) return { error: 'Your home address wasn’t found on the map. Edit it under Commute settings (adding the ZIP code helps).' };
       const place = await resolvePlace(msg.query, msg.borough);
       if (place.status !== 'ok') return { status: place.status, reason: place.reason };
-      const [bike, transit] = await Promise.all([
+      const [bike, drive, transit] = await Promise.all([
         route(home, place.place, 'BIKE', msg.hhmm),
+        route(home, place.place, 'CAR', msg.hhmm),
         route(home, place.place, 'TRANSIT', msg.hhmm),
       ]);
-      return { status: 'ok', place: { name: place.place.name, address: place.place.address }, bike, transit };
+      return { status: 'ok', place: { name: place.place.name, address: place.place.address }, bike, drive, transit };
     } catch (e) {
       return { error: e.message };
     }
